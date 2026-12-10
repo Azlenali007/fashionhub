@@ -1,33 +1,10 @@
 <?php
 /**
- * FashionHub Installation Wizard
+ * FashionHub Web Installer - Step 1: Welcome
  */
-$step = isset($_GET['step']) ? (int)$_GET['step'] : 1;
-$error = '';
-$success = '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['install'])) {
-    $db_host = $_POST['db_host'] ?? 'localhost';
-    $db_user = $_POST['db_user'] ?? 'root';
-    $db_pass = $_POST['db_pass'] ?? '';
-    $db_name = $_POST['db_name'] ?? 'fashionhub_db';
-
-    try {
-        $conn = new PDO("mysql:host=$db_host", $db_user, $db_pass);
-        $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        
-        $conn->exec("CREATE DATABASE IF NOT EXISTS `$db_name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;");
-        $conn->exec("USE `$db_name`;");
-
-        // Read and execute schema
-        $schema = file_get_contents(__DIR__ . '/../database/schema.sql');
-        $conn->exec($schema);
-
-        $success = "Installation completed successfully! You can now login to your admin panel.";
-        $step = 3;
-    } catch (PDOException $e) {
-        $error = "Database Connection Error: " . $e->getMessage();
-    }
+session_start();
+if (file_exists(__DIR__ . '/../storage/installed.lock')) {
+    die("<!DOCTYPE html><html><head><script src='https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4'></script></head><body class='bg-gray-50 flex items-center justify-center min-h-screen'><div class='bg-white p-8 rounded-3xl shadow-lg text-center max-w-md'><h1 class='text-2xl font-bold text-red-600 mb-2'>Already Installed</h1><p class='text-gray-600 text-sm mb-4'>FashionHub is already installed on this server. To reinstall, please remove storage/installed.lock.</p><a href='../index.php' class='bg-purple-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold'>Go to Website</a></div></body></html>");
 }
 ?>
 <!DOCTYPE html>
@@ -35,51 +12,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['install'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Install FashionHub - E-Commerce Reselling Website</title>
+    <title>Install FashionHub - Web Installer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
-<body class="bg-gray-50 font-sans">
+<body class="bg-gray-50 font-['Poppins',sans-serif] text-gray-800">
     <div class="min-h-screen flex items-center justify-center p-6">
-        <div class="max-w-xl w-full bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+        <div class="max-w-xl w-full bg-white rounded-3xl shadow-xl p-8 border border-gray-100">
             <div class="text-center mb-8">
-                <h1 class="text-3xl font-bold text-purple-700">FashionHub Installer</h1>
-                <p class="text-gray-500 mt-2">Setup your MySQL database and admin credentials for cPanel.</p>
+                <div class="w-14 h-14 bg-purple-600 text-white rounded-2xl mx-auto flex items-center justify-center text-2xl font-bold mb-3 shadow-md">🛍️</div>
+                <h1 class="text-3xl font-extrabold text-gray-900">FashionHub Installer</h1>
+                <p class="text-gray-500 text-sm mt-1">Professional E-Commerce Reselling Setup Wizard</p>
             </div>
 
-            <?php if ($error): ?>
-                <div class="mb-6 p-4 bg-red-50 text-red-700 rounded-lg text-sm border border-red-200">
-                    <?php echo htmlspecialchars($error); ?>
-                </div>
-            <?php endif; ?>
+            <div class="space-y-4 text-sm text-gray-600 mb-8 leading-relaxed">
+                <p>Welcome to the FashionHub installation wizard. This wizard will guide you through setting up your MySQL database, checking server requirements, and creating your secure admin account.</p>
+                <p class="font-semibold text-purple-700">Before starting, please ensure you have your cPanel MySQL database name, username, and password ready.</p>
+            </div>
 
-            <?php if ($success): ?>
-                <div class="mb-6 p-4 bg-green-50 text-green-700 rounded-lg text-sm border border-green-200">
-                    <?php echo htmlspecialchars($success); ?>
-                </div>
-                <div class="text-center mt-6">
-                    <a href="../admin/login.php" class="inline-block bg-purple-600 text-white font-semibold px-6 py-3 rounded-xl hover:bg-purple-700 transition">Go to Admin Login</a>
-                </div>
-            <?php else: ?>
-                <form method="POST" class="space-y-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Database Host</label>
-                        <input type="text" name="db_host" value="localhost" required class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Database Username</label>
-                        <input type="text" name="db_user" value="root" required class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Database Password</label>
-                        <input type="password" name="db_pass" class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Database Name</label>
-                        <input type="text" name="db_name" value="fashionhub_db" required class="w-full px-4 py-3 border rounded-xl focus:ring-2 focus:ring-purple-500 outline-none">
-                    </div>
-                    <button type="submit" name="install" class="w-full bg-purple-600 text-white font-semibold py-3 rounded-xl hover:bg-purple-700 transition mt-6">Install Application</button>
-                </form>
-            <?php endif; ?>
+            <div class="flex justify-between items-center">
+                <span class="text-xs text-gray-400 font-medium">Step 1 of 5</span>
+                <a href="requirements.php" class="bg-purple-600 hover:bg-purple-700 text-white font-semibold px-8 py-3.5 rounded-xl shadow-md transition">
+                    Start Installation ➔
+                </a>
+            </div>
         </div>
     </div>
 </body>
