@@ -1,0 +1,106 @@
+<?php
+/**
+ * FashionHub - Home Page
+ */
+$page_title = "FashionHub - Premium Reselling E-Commerce";
+require_once 'config/database.php';
+require_once 'includes/functions.php';
+
+$categories_stmt = $pdo->query("SELECT * FROM categories WHERE status = 1");
+$categories = $categories_stmt->fetchAll();
+
+$products_stmt = $pdo->query("
+    SELECT p.*, (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image 
+    FROM products p 
+    WHERE p.status = 1 
+    ORDER BY p.id DESC 
+    LIMIT 8
+");
+$products = $products_stmt->fetchAll();
+
+include 'includes/header.php';
+include 'includes/navbar.php';
+?>
+
+<!-- Hero Banner -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="bg-gradient-to-r from-purple-900 via-purple-800 to-indigo-900 rounded-3xl overflow-hidden text-white relative shadow-2xl flex flex-col md:flex-row items-center">
+        <div class="p-8 md:p-16 z-10 max-w-xl">
+            <span class="bg-purple-600/60 text-purple-200 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">New Reselling Collection</span>
+            <h1 class="text-4xl md:text-6xl font-extrabold mt-4 tracking-tight leading-tight">Trendy Fashion <br /><span class="text-purple-300">Better Price</span></h1>
+            <p class="mt-4 text-purple-100 text-lg">Shop Smart • Look Stylish with our hand-picked trending styles from top suppliers.</p>
+            <div class="mt-8">
+                <a href="shop.php" class="inline-flex items-center gap-2 bg-white text-purple-900 font-bold px-8 py-3.5 rounded-full shadow-lg hover:bg-purple-50 transition">
+                    Shop Now ➔
+                </a>
+            </div>
+        </div>
+        <div class="w-full md:w-1/2 h-80 md:h-[450px] relative">
+            <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=80" alt="Hero Banner" class="w-full h-full object-cover object-top opacity-90" />
+        </div>
+    </div>
+</div>
+
+<!-- Features Row -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl font-bold">🚚</div>
+            <div>
+                <h4 class="font-semibold text-sm">Fast Delivery</h4>
+                <p class="text-xs text-gray-500">Across India</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl font-bold">🛡️</div>
+            <div>
+                <h4 class="font-semibold text-sm">Secure Shopping</h4>
+                <p class="text-xs text-gray-500">100% COD Guarantee</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl font-bold">🎧</div>
+            <div>
+                <h4 class="font-semibold text-sm">24/7 Support</h4>
+                <p class="text-xs text-gray-500">Always Here</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl font-bold">🔄</div>
+            <div>
+                <h4 class="font-semibold text-sm">Easy Returns</h4>
+                <p class="text-xs text-gray-500">No Hassle Policy</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Categories Section -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-950">— Our Categories —</h2>
+    </div>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <?php foreach ($categories as $cat): ?>
+            <a href="category.php?slug=<?php echo $cat['slug']; ?>" class="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition border border-gray-100 p-4 text-center block">
+                <div class="w-full h-44 rounded-xl overflow-hidden mb-3 bg-gray-100">
+                    <img src="<?php echo htmlspecialchars($cat['image']); ?>" alt="<?php echo htmlspecialchars($cat['name']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                </div>
+                <h3 class="font-semibold text-gray-800"><?php echo htmlspecialchars($cat['name']); ?></h3>
+            </a>
+        <?php endforeach; ?>
+    </div>
+</div>
+
+<!-- Latest Products Section -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold text-gray-950">— Latest Products —</h2>
+        <a href="shop.php" class="text-purple-600 font-semibold hover:underline flex items-center gap-1 text-sm">View All ➔</a>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+        <?php foreach ($products as $prod) { include 'includes/product-card.php'; } ?>
+    </div>
+</div>
+
+<?php include 'includes/footer.php'; ?>
