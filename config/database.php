@@ -10,6 +10,8 @@ define('DB_PASS', '');
 define('DB_NAME', 'fashionhub_db');
 define('DB_CHARSET', 'utf8mb4');
 
+$pdo = null;
+
 try {
     $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET;
     $options = [
@@ -19,7 +21,11 @@ try {
     ];
     $pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
 } catch (\PDOException $e) {
-    error_log("Database Connection Error: " . $e->getMessage());
-    die("Database connection failed. Please check configuration.");
+    $error_msg = "[" . date('Y-m-d H:i:s') . "] Database Connection Error in " . __FILE__ . " on line " . __LINE__ . ": " . $e->getMessage() . "\n";
+    $log_dir = __DIR__ . '/../storage/logs';
+    if (!is_dir($log_dir)) {
+        @mkdir($log_dir, 0755, true);
+    }
+    error_log($error_msg, 3, $log_dir . '/php-error.log');
 }
 ?>

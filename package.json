@@ -1,0 +1,12 @@
+{
+  "name": "fashionhub-reselling-ecommerce",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node -e \"console.log('FashionHub PHP + MySQL E-Commerce Running')\"",
+    "build": "node -e \"console.log('Build complete')\""
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -8,22 +8,24 @@ require_once __DIR__ . '/includes/functions.php';
 
 $categories = [];
 $products = [];
+$db_connected = ($pdo instanceof PDO);
 
-try {
-    // Verify database connection and tables safely
-    $cat_stmt = $pdo->query("SELECT * FROM categories WHERE status = 1");
-    $categories = $cat_stmt->fetchAll();
+if ($db_connected) {
+    try {
+        $cat_stmt = $pdo->query("SELECT * FROM categories WHERE status = 1");
+        $categories = $cat_stmt->fetchAll();
 
-    $prod_stmt = $pdo->query("
-        SELECT p.*, (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image 
-        FROM products p 
-        WHERE p.status = 1 
-        ORDER BY p.id DESC 
-        LIMIT 8
-    ");
-    $products = $prod_stmt->fetchAll();
-} catch (Exception $e) {
-    error_log("[" . date('Y-m-d H:i:s') . "] Homepage Database Query Error: " . $e->getMessage());
+        $prod_stmt = $pdo->query("
+            SELECT p.*, (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image 
+            FROM products p 
+            WHERE p.status = 1 
+            ORDER BY p.id DESC 
+            LIMIT 8
+        ");
+        $products = $prod_stmt->fetchAll();
+    } catch (Exception $e) {
+        error_log("[" . date('Y-m-d H:i:s') . "] Homepage Query Error in " . __FILE__ . " on line " . __LINE__ . ": " . $e->getMessage(), 3, __DIR__ . '/storage/logs/php-error.log');
+    }
 }
 
 include __DIR__ . '/includes/header.php';
@@ -48,6 +50,14 @@ include __DIR__ . '/includes/navbar.php';
         </div>
     </div>
 </div>
+
+<?php if (!$db_connected): ?>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="bg-amber-50 border border-amber-200 text-amber-800 p-6 rounded-2xl text-center text-sm">
+            <strong>Database Notice:</strong> MySQL server connection is pending or not running in this environment. On cPanel hosting with MySQL running, the store will connect automatically. You can also run <a href="diagnostic.php" class="underline font-bold">diagnostic.php</a> to check server status.
+        </div>
+    </div>
+<?php endif; ?>
 
 <!-- Features Row -->
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -89,7 +99,7 @@ include __DIR__ . '/includes/navbar.php';
         <h2 class="text-2xl font-bold text-gray-950">— Our Categories —</h2>
     </div>
     <?php if (empty($categories)): ?>
-        <div class="bg-white p-8 rounded-2xl text-center text-gray-500 text-sm border">No categories available yet. Please add categories from the admin panel.</div>
+        <div class="bg-white p-8 rounded-2xl text-center text-gray-500 text-sm border">No categories available yet.</div>
     <?php else: ?>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
             <?php foreach ($categories as $cat): ?>
@@ -114,7 +124,7 @@ include __DIR__ . '/includes/navbar.php';
         <div class="bg-white p-12 rounded-3xl text-center shadow-sm border border-gray-100">
             <div class="text-4xl mb-3">🛍️</div>
             <h3 class="text-lg font-bold text-gray-800">No products found</h3>
-            <p class="text-gray-500 text-xs mt-1">Please add products through the admin panel to start selling.</p>
+            <p class="text-gray-500 text-xs mt-1">Please ensure database is connected and populated.</p>
         </div>
     <?php else: ?>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
