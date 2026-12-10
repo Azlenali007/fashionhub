@@ -2,26 +2,35 @@
 /**
  * Product Details Page
  */
-require_once 'config/database.php';
-require_once 'includes/functions.php';
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/functions.php';
 
 $id = intval($_GET['id'] ?? 0);
-$stmt = $pdo->prepare("SELECT * FROM products WHERE id = ? AND status = 1");
-$stmt->execute([$id]);
-$product = $stmt->fetch();
+$product = null;
+$images = [];
+
+try {
+    $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ? AND status = 1");
+    $stmt->execute([$id]);
+    $product = $stmt->fetch();
+
+    if ($product) {
+        $images_stmt = $pdo->prepare("SELECT * FROM product_images WHERE product_id = ?");
+        $images_stmt->execute([$id]);
+        $images = $images_stmt->fetchAll();
+    }
+} catch (Exception $e) {
+    error_log("[" . date('Y-m-d H:i:s') . "] Product Details Error: " . $e->getMessage());
+}
 
 if (!$product) {
     header("Location: shop.php");
     exit;
 }
 
-$images_stmt = $pdo->prepare("SELECT * FROM product_images WHERE product_id = ?");
-$images_stmt->execute([$id]);
-$images = $images_stmt->fetchAll();
-
 $page_title = $product['name'] . " - FashionHub";
-include 'includes/header.php';
-include 'includes/navbar.php';
+include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/navbar.php';
 ?>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -38,7 +47,7 @@ include 'includes/navbar.php';
                 <?php endforeach; ?>
             </div>
             <div class="flex-grow h-[450px] bg-gray-100 rounded-2xl overflow-hidden">
-                <img src="<?php echo htmlspecialchars($images[0]['image_path'] ?? ''); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>" class="w-full h-full object-cover" />
+                <img src="<?php echo htmlspecialchars($images[0]['image_path'] ?? 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=800&q=80'); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>" class="w-full h-full object-cover" />
             </div>
         </div>
 
@@ -72,4 +81,4 @@ include 'includes/navbar.php';
     </div>
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.php'; ?>

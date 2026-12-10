@@ -3,23 +3,31 @@
  * FashionHub - Home Page
  */
 $page_title = "FashionHub - Premium Reselling E-Commerce";
-require_once 'config/database.php';
-require_once 'includes/functions.php';
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/functions.php';
 
-$categories_stmt = $pdo->query("SELECT * FROM categories WHERE status = 1");
-$categories = $categories_stmt->fetchAll();
+$categories = [];
+$products = [];
 
-$products_stmt = $pdo->query("
-    SELECT p.*, (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image 
-    FROM products p 
-    WHERE p.status = 1 
-    ORDER BY p.id DESC 
-    LIMIT 8
-");
-$products = $products_stmt->fetchAll();
+try {
+    // Verify database connection and tables safely
+    $cat_stmt = $pdo->query("SELECT * FROM categories WHERE status = 1");
+    $categories = $cat_stmt->fetchAll();
 
-include 'includes/header.php';
-include 'includes/navbar.php';
+    $prod_stmt = $pdo->query("
+        SELECT p.*, (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image 
+        FROM products p 
+        WHERE p.status = 1 
+        ORDER BY p.id DESC 
+        LIMIT 8
+    ");
+    $products = $prod_stmt->fetchAll();
+} catch (Exception $e) {
+    error_log("[" . date('Y-m-d H:i:s') . "] Homepage Database Query Error: " . $e->getMessage());
+}
+
+include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/navbar.php';
 ?>
 
 <!-- Hero Banner -->
@@ -80,16 +88,20 @@ include 'includes/navbar.php';
     <div class="flex justify-between items-center mb-6">
         <h2 class="text-2xl font-bold text-gray-950">— Our Categories —</h2>
     </div>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <?php foreach ($categories as $cat): ?>
-            <a href="category.php?slug=<?php echo $cat['slug']; ?>" class="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition border border-gray-100 p-4 text-center block">
-                <div class="w-full h-44 rounded-xl overflow-hidden mb-3 bg-gray-100">
-                    <img src="<?php echo htmlspecialchars($cat['image']); ?>" alt="<?php echo htmlspecialchars($cat['name']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                </div>
-                <h3 class="font-semibold text-gray-800"><?php echo htmlspecialchars($cat['name']); ?></h3>
-            </a>
-        <?php endforeach; ?>
-    </div>
+    <?php if (empty($categories)): ?>
+        <div class="bg-white p-8 rounded-2xl text-center text-gray-500 text-sm border">No categories available yet. Please add categories from the admin panel.</div>
+    <?php else: ?>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <?php foreach ($categories as $cat): ?>
+                <a href="category.php?slug=<?php echo htmlspecialchars($cat['slug']); ?>" class="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition border border-gray-100 p-4 text-center block">
+                    <div class="w-full h-44 rounded-xl overflow-hidden mb-3 bg-gray-100">
+                        <img src="<?php echo htmlspecialchars($cat['image'] ?? ''); ?>" alt="<?php echo htmlspecialchars($cat['name']); ?>" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    </div>
+                    <h3 class="font-semibold text-gray-800"><?php echo htmlspecialchars($cat['name']); ?></h3>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 </div>
 
 <!-- Latest Products Section -->
@@ -98,9 +110,17 @@ include 'includes/navbar.php';
         <h2 class="text-2xl font-bold text-gray-950">— Latest Products —</h2>
         <a href="shop.php" class="text-purple-600 font-semibold hover:underline flex items-center gap-1 text-sm">View All ➔</a>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-        <?php foreach ($products as $prod) { include 'includes/product-card.php'; } ?>
-    </div>
+    <?php if (empty($products)): ?>
+        <div class="bg-white p-12 rounded-3xl text-center shadow-sm border border-gray-100">
+            <div class="text-4xl mb-3">🛍️</div>
+            <h3 class="text-lg font-bold text-gray-800">No products found</h3>
+            <p class="text-gray-500 text-xs mt-1">Please add products through the admin panel to start selling.</p>
+        </div>
+    <?php else: ?>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+            <?php foreach ($products as $prod) { include __DIR__ . '/includes/product-card.php'; } ?>
+        </div>
+    <?php endif; ?>
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.php'; ?>

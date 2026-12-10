@@ -3,17 +3,24 @@
  * Shop / All Products Page
  */
 $page_title = "Shop All Products - FashionHub";
-require_once 'config/database.php';
-require_once 'includes/functions.php';
+require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/includes/functions.php';
 
-$categories = $pdo->query("SELECT * FROM categories WHERE status = 1")->fetchAll();
-$products = $pdo->query("
-    SELECT p.*, (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image 
-    FROM products p WHERE p.status = 1 ORDER BY p.id DESC
-")->fetchAll();
+$categories = [];
+$products = [];
 
-include 'includes/header.php';
-include 'includes/navbar.php';
+try {
+    $categories = $pdo->query("SELECT * FROM categories WHERE status = 1")->fetchAll();
+    $products = $pdo->query("
+        SELECT p.*, (SELECT image_path FROM product_images pi WHERE pi.product_id = p.id AND pi.is_primary = 1 LIMIT 1) as primary_image 
+        FROM products p WHERE p.status = 1 ORDER BY p.id DESC
+    ")->fetchAll();
+} catch (Exception $e) {
+    error_log("[" . date('Y-m-d H:i:s') . "] Shop Page Error: " . $e->getMessage());
+}
+
+include __DIR__ . '/includes/header.php';
+include __DIR__ . '/includes/navbar.php';
 ?>
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -29,18 +36,26 @@ include 'includes/navbar.php';
             <div class="space-y-2">
                 <a href="shop.php" class="block px-3 py-2 rounded-xl font-medium text-sm bg-purple-600 text-white">All Products</a>
                 <?php foreach ($categories as $cat): ?>
-                    <a href="category.php?slug=<?php echo $cat['slug']; ?>" class="block px-3 py-2 rounded-xl font-medium text-sm text-gray-700 hover:bg-gray-100 transition"><?php echo htmlspecialchars($cat['name']); ?></a>
+                    <a href="category.php?slug=<?php echo htmlspecialchars($cat['slug']); ?>" class="block px-3 py-2 rounded-xl font-medium text-sm text-gray-700 hover:bg-gray-100 transition"><?php echo htmlspecialchars($cat['name']); ?></a>
                 <?php endforeach; ?>
             </div>
         </div>
 
         <!-- Product Grid -->
         <div class="lg:col-span-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                <?php foreach ($products as $prod) { include 'includes/product-card.php'; } ?>
-            </div>
+            <?php if (empty($products)): ?>
+                <div class="bg-white p-12 rounded-3xl text-center shadow-sm border border-gray-100">
+                    <div class="text-4xl mb-3">🛍️</div>
+                    <h3 class="text-lg font-bold text-gray-800">No products found</h3>
+                    <p class="text-gray-500 text-xs mt-1">Please add products through the admin panel.</p>
+                </div>
+            <?php else: ?>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                    <?php foreach ($products as $prod) { include __DIR__ . '/includes/product-card.php'; } ?>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
 </div>
 
-<?php include 'includes/footer.php'; ?>
+<?php include __DIR__ . '/includes/footer.php'; ?>
